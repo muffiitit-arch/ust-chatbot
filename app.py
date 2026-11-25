@@ -14,7 +14,7 @@ except Exception as e:
     print(f"خطأ في تحميل قاعدة المعرفة: {e}")
     df = pd.DataFrame(columns=["السؤال", "الجواب"])
 
-# كلمات التوقف (عشان مشكلة "ما هي")
+
 STOP_WORDS = {"ما", "ماذا", "هي", "هو", "كيف", "كم", "هل", "اين", "متى", "من", "في", "على", "الى", "عن", "يعني", "اريد", "معلومات"}
 
 def normalize_arabic(text):
@@ -58,16 +58,16 @@ def get_answer(user_question):
     questions = df["السؤال"].apply(normalize_arabic).tolist()
     user_q = normalize_arabic(user_question)
     
-    # التطابق التام (للتحيات)
+    
     if user_q in questions:
         return df.iloc[questions.index(user_q)]["الجواب"]
         
-    # رفض الكلمات الاستفهامية فقط
+    
     useful_words = [w for w in user_q.split() if w not in STOP_WORDS]
     if not useful_words:
-        return "لم أتمكن من العثور على إجابة دقيقة لسؤالك. يرجى إعادة صياغة السؤال."
+        return "لم أتمكن من العثور على إجابة دقيقة لسؤالك يرجى إعادة صياغة السؤال "
         
-    # البحث الضبابي مع الحد 80 (زي ما التقرير اقترح)
+
     match = process.extractOne(user_q, questions, scorer=fuzz.token_set_ratio)
     
     if match:
@@ -75,7 +75,7 @@ def get_answer(user_question):
         if score >= 80: 
             return df.iloc[index]["الجواب"]
             
-    return "السؤال ده مش موجود في قاعدة المعرفة. يُرجى التواصل مع شؤون التسجيل."
+    return "السؤال ده غير موجود في قاعدة المعرفة  يرجى التواصل مع شؤون التسجيل"
 
 @app.route("/")
 def login_page():
