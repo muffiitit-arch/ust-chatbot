@@ -14,7 +14,6 @@
     <div class="app-layout">
         <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-        <!-- الشريط الجانبي -->
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-header">
                 <div class="sidebar-title">
@@ -26,7 +25,6 @@
                 </button>
             </div>
             
-            <!-- الأزرار (رجعنا القسم الرئيسي وشيلنا الشرح عشان ميبقاش ضخم) -->
             <button class="cat-btn active" data-cat="الرئيسية">الرئيسية</button>
             <button class="cat-btn" data-cat="التسجيل والخدمات الإلكترونية">التسجيل والخدمات</button>
             <button class="cat-btn" data-cat="القبول والتقديم والدراسة">القبول والتقديم</button>
@@ -34,7 +32,6 @@
             <button class="cat-btn" data-cat="التحويل ومعلومات الجامعة">التحويل والمعلومات</button>
         </aside>
 
-        <!-- منطقة الشات -->
         <main class="chat-main">
             <div class="chat-header">
                 <div class="header-right">
@@ -60,13 +57,13 @@
                     <img src="{{ url_for('static', filename='images/logo.png') }}" class="chat-bot-avatar" alt="Bot">
                     <div class="message-content">
                         <div class="bubble">
-                            <p>السلام عليكم ورحمة الله<br>أنا مساعد تسجيل، اكتب استفسارك وسأحاول مساعدتك</p>
+                            <p>أهلاً بك في <strong>الرئيسية</strong>.<br>كيف يمكنني مساعدتك اليوم؟</p>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- شلنا صندوق الأزرار المقترحة خلاص -->
+            <div class="suggestions-container" id="suggestionsBox"></div>
 
             <div class="input-area">
                 <input type="text" id="userInput" placeholder="اكتب استفسارك هنا...">

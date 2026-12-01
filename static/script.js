@@ -7,8 +7,34 @@ const toggleSidebar = document.getElementById("toggleSidebar");
 const sidebar = document.getElementById("sidebar");
 const sidebarOverlay = document.getElementById("sidebarOverlay");
 const closeSidebarBtn = document.getElementById("closeSidebarBtn");
+const suggestionsBox = document.getElementById("suggestionsBox");
 
 let currentCategory = "الرئيسية";
+
+const suggestions = {
+    "الرئيسية": ["كيف أسجل؟", "كم الرسوم؟", "كيف أحول من جامعة؟"],
+    "التسجيل والخدمات الإلكترونية": ["كيف أسجل؟", "المستندات المطلوبة للتسجيل", "كيف أستعيد كلمة المرور؟"],
+    "القبول والتقديم والدراسة": ["ما شروط القبول العامة؟", "كم سنة بكالوريوس علوم الحاسوب؟", "ما هي أقسام كلية الحاسوب؟"],
+    "الرسوم والدفع": ["كم رسوم كلية الحاسوب؟", "هل يمكن تقسيط الرسوم؟", "كيف أدفع رسوم التسجيل؟"],
+    "التحويل ومعلومات الجامعة": ["كيف أحوّل من جامعة أخرى إلى UST؟", "ما هو موقع الجامعة؟", "أين مكتب القبول؟"]
+};
+
+function updateSuggestions(category) {
+    if(!suggestionsBox) return;
+    suggestionsBox.innerHTML = "";
+    if (suggestions[category]) {
+        suggestions[category].forEach(text => {
+            const btn = document.createElement("button");
+            btn.classList.add("suggest-btn");
+            btn.innerText = text;
+            btn.onclick = () => {
+                userInput.value = text;
+                sendQuestion();
+            };
+            suggestionsBox.appendChild(btn);
+        });
+    }
+}
 
 function closeMenu() {
     sidebar.classList.remove("open");
@@ -29,27 +55,23 @@ if (toggleSidebar) {
 if (closeSidebarBtn) closeSidebarBtn.addEventListener("click", closeMenu);
 if (sidebarOverlay) sidebarOverlay.addEventListener("click", closeMenu);
 
-// تغيير القسم
 catBtns.forEach(btn => {
     btn.addEventListener("click", function() {
         catBtns.forEach(b => b.classList.remove("active"));
         this.classList.add("active");
         currentCategory = this.getAttribute("data-cat");
         
-        // نغير رسالة الترحيب أوتوماتيك
-        if (chatBox.children.length <= 2) {
-            let welcomeMsg = `أهلاً بك في <strong>${currentCategory}</strong>.<br>كيف يمكنني مساعدتك اليوم؟`;
-            chatBox.innerHTML = `
-                <div class="message bot-message">
-                    <img src="/static/images/logo.png" class="chat-bot-avatar" alt="Bot">
-                    <div class="message-content">
-                        <div class="bubble">
-                            <p>${welcomeMsg}</p>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
+        updateSuggestions(currentCategory);
+
+        const sysMsgWrapper = document.createElement("div");
+        sysMsgWrapper.classList.add("message", "system-message");
+        sysMsgWrapper.innerHTML = `
+            <div class="bubble">
+                <p>لقد انتقلت إلى قسم: <strong>${currentCategory}</strong></p>
+            </div>
+        `;
+        chatBox.appendChild(sysMsgWrapper);
+        chatBox.scrollTop = chatBox.scrollHeight;
         
         if (window.innerWidth <= 768) closeMenu();
     });
@@ -59,6 +81,11 @@ function linkify(text) {
     const tempDiv = document.createElement("div");
     tempDiv.textContent = text;
     let safeText = tempDiv.innerHTML;
+    
+    safeText = safeText.replace(/&lt;br&gt;/g, '<br>')
+                       .replace(/&lt;strong&gt;/g, '<strong>')
+                       .replace(/&lt;\/strong&gt;/g, '</strong>');
+
     const urlPattern = /((https?:\/\/)?(www\.)?[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}([^\s]*))/g;
     return safeText.replace(urlPattern, function(match) {
         let url = match;
@@ -204,6 +231,7 @@ if (clearBtn) {
                 </div>
             </div>
         `;
+        updateSuggestions(currentCategory);
     });
 }
 
@@ -211,3 +239,5 @@ sendBtn.addEventListener("click", sendQuestion);
 userInput.addEventListener("keydown", function (event) {
     if (event.key === "Enter") sendQuestion();
 });
+
+updateSuggestions(currentCategory);

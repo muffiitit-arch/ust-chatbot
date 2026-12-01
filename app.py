@@ -11,6 +11,7 @@ app = Flask(__name__)
 # 1. قراءة قاعدة المعرفة
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 try:
+    # بنقرا الملف الجديد اللي إنت عملته
     df = pd.read_excel(os.path.join(BASE_DIR, "knowledge_base.xlsx"), header=0)
 except Exception as e:
     print(f"خطأ في تحميل الملف: {e}")
@@ -50,6 +51,10 @@ def get_general_response(user_question):
         return "العفو، في خدمتك دائماً! هل تحتاج مساعدة أخرى؟"
     if any(w in q for w in ["مع السلامة", "وداعا", "باي"]):
         return "في رعاية الله، نتمنى لك التوفيق!"
+    if any(w in q for w in ["من انت", "ما اسمك", "منو انت", "انت مين"]):
+        return "أنا مساعد تسجيل ذكي، تم تطويري لمساعدتك في كل ما يتعلق بالتسجيل والقبول في الجامعة."
+    if any(w in q for w in ["ماذا تفعل", "بتعمل ايه", "وظيفتك"]):
+        return "أنا هنا للإجابة على استفساراتك حول التسجيل، الرسوم، التخصصات، والتحويل في الجامعة."
     return None
 
 # 4. دالة البحث الأساسية
@@ -60,12 +65,24 @@ def find_single_answer(user_q, filtered_df):
     temp_df = filtered_df.reset_index(drop=True)
     questions = temp_df["Question"].apply(normalize_arabic).tolist()
     
+    # بنجرب نلاقي تطابق
     match = process.extractOne(user_q, questions, scorer=fuzz.token_set_ratio)
     
     if match:
         matched_question, score, index = match
+        # لو نسبة التشابه 80% أو أكتر، نرجع الإجابة
         if score >= 80:
             return str(temp_df.iloc[index]["Answer"])
+            
+        # لو نسبة التشابه أقل من 80%، بنشيل كلمات الاستفهام وندور تاني
+        clean_q = re.sub(r'\b(كيف|ما|هل|متى|أين|لماذا|ايه|شنو|وين|فين|من)\b', '', user_q).strip()
+        if clean_q != user_q and clean_q:
+            match2 = process.extractOne(clean_q, questions, scorer=fuzz.token_set_ratio)
+            if match2:
+                matched_question2, score2, index2 = match2
+                if score2 >= 80:
+                    return str(temp_df.iloc[index2]["Answer"])
+                    
     return None
 
 # 5. دالة تقسيم الأسئلة
@@ -101,22 +118,13 @@ def get_answer(user_question, category):
     answers = []
     
     for part in parts:
-        if "دفع" in part or "أدفع" in part:
-            part = "كيف أدفع رسوم التسجيل" 
-        elif "رسوم" in part and not any(w in part for w in ["ماجستير", "دبلوم", "بكالوريوس", "دكتوراة", "علوم الحاسوب", "تقنية المعلومات", "نظم المعلومات", "دفع"]):
+        if "رسوم" in part and not any(w in part for w in ["ماجستير", "دبلوم", "بكالوريوس", "دكتوراة", "علوم الحاسوب", "تقنية المعلومات", "نظم المعلومات"]):
             part = part.replace("رسوم", "رسوم كلية الحاسوب")
             
         part_norm = normalize_arabic(part)
         if len(part_norm.split()) < 2:
             continue
-            
         ans = find_single_answer(part_norm, filtered_df)
-        
-        if not ans:
-            clean_part = re.sub(r'\b(كيف|ما|هل|متى|أين|لماذا|ايه|شنو|وين|فين)\b', '', part_norm).strip()
-            if len(clean_part.split()) >= 1:
-                ans = find_single_answer(clean_part, filtered_df)
-
         if ans and ans not in answers:
             answers.append(ans)
     
@@ -126,6 +134,18 @@ def get_answer(user_question, category):
     ans = find_single_answer(user_q_norm, filtered_df)
     if ans:
         return ans
+
+    # لو ملقاش إجابة في القسم الحالي، ندور في باقي الأقسام
+    if category != "الرئيسية":
+        for other_category in df['Category'].unique():
+            if other_category == category:
+                continue
+            
+            other_df = df[df['Category'] == other_category]
+            ans_other = find_single_answer(user_q_norm, other_df)
+            
+            if ans_other:
+                return f"السؤال ده مش متواجد في قسم ({category}).<br>ممكن تلاقي الإجابة في قسم: ({other_category}).<br>يرجى التوجه للقسم المخصص."
 
     return "السؤال ده مش موجود في قاعدة المعرفة."
 
