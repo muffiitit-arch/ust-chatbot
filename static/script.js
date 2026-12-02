@@ -63,7 +63,7 @@ catBtns.forEach(btn => {
         
         updateSuggestions(currentCategory);
 
-        // التعديل هنا: ميطبعش الرسالة لو القسم الرئيسي
+        // التعديل: لو القسم مش الرئيسية، نعرض رسالة الانتقال
         if (currentCategory !== "الرئيسية") {
             const sysMsgWrapper = document.createElement("div");
             sysMsgWrapper.classList.add("message", "system-message");
