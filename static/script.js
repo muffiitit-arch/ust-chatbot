@@ -63,15 +63,18 @@ catBtns.forEach(btn => {
         
         updateSuggestions(currentCategory);
 
-        const sysMsgWrapper = document.createElement("div");
-        sysMsgWrapper.classList.add("message", "system-message");
-        sysMsgWrapper.innerHTML = `
-            <div class="bubble">
-                <p>لقد انتقلت إلى قسم: <strong>${currentCategory}</strong></p>
-            </div>
-        `;
-        chatBox.appendChild(sysMsgWrapper);
-        chatBox.scrollTop = chatBox.scrollHeight;
+        // التعديل هنا: ميطبعش الرسالة لو القسم الرئيسي
+        if (currentCategory !== "الرئيسية") {
+            const sysMsgWrapper = document.createElement("div");
+            sysMsgWrapper.classList.add("message", "system-message");
+            sysMsgWrapper.innerHTML = `
+                <div class="bubble">
+                    <p>لقد انتقلت إلى قسم: <strong>${currentCategory}</strong></p>
+                </div>
+            `;
+            chatBox.appendChild(sysMsgWrapper);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
         
         if (window.innerWidth <= 768) closeMenu();
     });
