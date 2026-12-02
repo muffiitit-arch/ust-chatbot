@@ -14,6 +14,11 @@
     <div class="bg-image"></div>
     <div class="bg-overlay"></div>
 
+    <!-- رسالة التنبيه (بتظهر في صفحة الدخول بس) -->
+    <div id="noticePopup" class="notice-popup">
+        هذا الموقع مشروع مستقل وغير معتمد رسمياً من كلية الحاسوب أو جامعة العلوم والتقانة. يرجى التأكد من المعلومات عبر المصادر الرسمية.
+    </div>
+
     <div class="landing-wrapper">
         <div class="landing-card">
             <div class="card-logo">
@@ -31,8 +36,6 @@
             <p class="card-description">
                 مرحبا بك في مساعد تسجيل جامعة العلوم والتقانة
             </p>
-            <div class="notice">
-</div>
 
             <div class="slide-btn" id="slideBtn">
                 <div class="slide-bg-text">اسحب لبدء المحادثة</div>
@@ -126,16 +129,15 @@
                 slideFill.style.transition = "none";
             }
         });
-    </script>
-<div id="noticePopup" class="notice-popup">
-    هذا الموقع مشروع مستقل وغير معتمد رسمياً من كلية الحاسوب أو جامعة العلوم والتقانة. يرجى التأكد من المعلومات عبر المصادر الرسمية.
-</div>
-<script>
-const notice = document.getElementById("noticePopup");
 
-setTimeout(function() {
-    notice.remove();
-}, 4000);
-</script>
+        // كود إخفاء رسالة التنبيه بعد 4 ثواني
+        const notice = document.getElementById("noticePopup");
+        if (notice) {
+            setTimeout(() => {
+                notice.classList.add("hide");
+                setTimeout(() => notice.remove(), 500);
+            }, 4000);
+        }
+    </script>
 </body>
 </html>

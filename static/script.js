@@ -9,21 +9,6 @@ const sidebarOverlay = document.getElementById("sidebarOverlay");
 const closeSidebarBtn = document.getElementById("closeSidebarBtn");
 const suggestionsBox = document.getElementById("suggestionsBox");
 
-const notice = document.getElementById("noticePopup");
-
-if (localStorage.getItem("noticeShown") === "true") {
-    notice.remove();
-} else {
-    localStorage.setItem("noticeShown", "true");
-
-    setTimeout(() => {
-        notice.classList.add("hide");
-
-        setTimeout(() => {
-            notice.remove();
-        }, 400);
-    }, 4000);
-}
 let currentCategory = "الرئيسية";
 
 const suggestions = {
