@@ -11,13 +11,13 @@ app = Flask(__name__)
 # 1. قراءة قاعدة المعرفة
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 try:
-    # بنقرا الملف الجديد اللي إنت عملته
+    # تحميل ملف Excel
     df = pd.read_excel(os.path.join(BASE_DIR, "knowledge_base.xlsx"), header=0)
 except Exception as e:
     print(f"خطأ في تحميل الملف: {e}")
     df = pd.DataFrame(columns=["ID", "Question", "Answer", "Category"])
 
-# 2. دالة التنظيف والمرادفات
+# 2.  التنظيف والمرادفات
 def normalize_arabic(text):
     text = str(text)
     synonyms = {
@@ -41,7 +41,7 @@ def normalize_arabic(text):
     text = re.sub(r'[^\w\s]', '', text)
     return text.strip()
 
-# 3. دالة الردود العامة
+# 3.  الردود العامة
 def get_general_response(user_question):
     q = normalize_arabic(user_question)
     
@@ -57,7 +57,7 @@ def get_general_response(user_question):
         return "أنا هنا للإجابة على استفساراتك حول التسجيل، الرسوم، التخصصات، والتحويل في الجامعة."
     return None
 
-# 4. دالة البحث الأساسية
+# 4.  البحث الأساسية
 def find_single_answer(user_q, filtered_df):
     if len(filtered_df) == 0:
         return None
@@ -74,7 +74,7 @@ def find_single_answer(user_q, filtered_df):
         if score >= 80:
             return str(temp_df.iloc[index]["Answer"])
             
-        # لو نسبة التشابه أقل من 80%، بنشيل كلمات الاستفهام وندور تاني
+        # لو نسبة التشابه أقل من 80%، بنشيل كلمات الاستفهام و نجرب  تاني
         clean_q = re.sub(r'\b(كيف|ما|هل|متى|أين|لماذا|ايه|شنو|وين|فين|من)\b', '', user_q).strip()
         if clean_q != user_q and clean_q:
             match2 = process.extractOne(clean_q, questions, scorer=fuzz.token_set_ratio)
@@ -85,7 +85,7 @@ def find_single_answer(user_q, filtered_df):
                     
     return None
 
-# 5. دالة تقسيم الأسئلة
+# 5.  تقسيم الأسئلة
 def split_question(text):
     text = text.replace("وكم", "و كم").replace("وكيف", "و كيف")
     parts = re.split(r'[؟?\.!]+|\s+و\s+', text)
@@ -96,7 +96,7 @@ def split_question(text):
             final_parts.append(part)
     return final_parts
 
-# 6. دالة معالجة السؤال
+# 6.  معالجة السؤال
 def get_answer(user_question, category):
     general_resp = get_general_response(user_question)
     if general_resp:
@@ -107,7 +107,7 @@ def get_answer(user_question, category):
     else:
         filtered_df = df[df['Category'] == category]
         if len(filtered_df) == 0:
-            return "السؤال ده مش موجود في هذا القسم."
+            return "السؤال ده غير  موجود في هذا القسم."
 
     user_q_norm = normalize_arabic(user_question)
     
@@ -135,7 +135,7 @@ def get_answer(user_question, category):
     if ans:
         return ans
 
-    # لو ملقاش إجابة في القسم الحالي، ندور في باقي الأقسام
+    # لو  ماف نبحث في قسم تاني
     if category != "الرئيسية":
         for other_category in df['Category'].unique():
             if other_category == category:
@@ -145,9 +145,9 @@ def get_answer(user_question, category):
             ans_other = find_single_answer(user_q_norm, other_df)
             
             if ans_other:
-                return f"السؤال ده مش متواجد في قسم ({category}).<br>ممكن تلاقي الإجابة في قسم: ({other_category}).<br>يرجى التوجه للقسم المخصص."
+                return f"السؤال ده غير  متواجد في قسم ({category}).<br>ممكن تلاقي الإجابة في قسم: ({other_category}).<br>يرجى التوجه للقسم المخصص."
 
-    return "السؤال ده مش موجود في قاعدة المعرفة."
+    return "    للأسف، ما قادر ألاقي إجابة لسؤالك ممكن تحاول تسأل بطريقة مختلفة أو تختار قسم مختلف "
 
 # --- المسارات ---
 @app.route("/")
