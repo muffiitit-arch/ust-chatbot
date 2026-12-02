@@ -31,6 +31,8 @@
             <p class="card-description">
                 مرحبا بك في مساعد تسجيل جامعة العلوم والتقانة
             </p>
+            <div class="notice">
+</div>
 
             <div class="slide-btn" id="slideBtn">
                 <div class="slide-bg-text">اسحب لبدء المحادثة</div>
@@ -125,6 +127,15 @@
             }
         });
     </script>
+<div id="noticePopup" class="notice-popup">
+    هذا الموقع مشروع مستقل وغير معتمد رسمياً من كلية الحاسوب أو جامعة العلوم والتقانة. يرجى التأكد من المعلومات عبر المصادر الرسمية.
+</div>
+<script>
+const notice = document.getElementById("noticePopup");
 
+setTimeout(function() {
+    notice.remove();
+}, 4000);
+</script>
 </body>
 </html>
