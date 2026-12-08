@@ -16,7 +16,7 @@ except:
     print("ملف الاكسل  غير موجود  ")
     df = pd.DataFrame(columns=["ID", "Question", "Answer", "Category"])
 
-# داله  توحيد  العربي الدارجي لي  عربي فصحه و جذف  التشكيل 
+# داله  توحيد  العربي الدارجي لي  عربي فصحه و جذف  التشكيل  
 def normalize_arabic(text):
     text = str(text)
     words = {
@@ -105,7 +105,6 @@ def process_question(user_question, category):
     return "للأسف ما قادر ألاقي إجابة لسؤالك "
 
 # المسارات
-
 # صفحة تسجيل الدخول
 @app.route("/")
 def login_page():
@@ -145,6 +144,7 @@ def feedback():
         now_time = datetime.now().strftime("%Y-%m-%d %H:%M")
         writer.writerow([now_time, c, q, a, r])
     return jsonify({"status": "success"})
+
 # تشغيل البرنامج
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
