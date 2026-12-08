@@ -1,17 +1,20 @@
-const chatBox = document.getElementById("chatBox");
-const userInput = document.getElementById("userInput");
-const sendBtn = document.getElementById("sendBtn");
-const clearBtn = document.getElementById("clearBtn");
-const catBtns = document.querySelectorAll(".cat-btn");
-const toggleSidebar = document.getElementById("toggleSidebar");
-const sidebar = document.getElementById("sidebar");
-const sidebarOverlay = document.getElementById("sidebarOverlay");
-const closeSidebarBtn = document.getElementById("closeSidebarBtn");
-const suggestionsBox = document.getElementById("suggestionsBox");
+// 1. بنجيب العناصر من الصفحة
+const chat_area = document.getElementById("chatBox");
+const text_input = document.getElementById("userInput");
+const send_button = document.getElementById("sendBtn");
+const clear_button = document.getElementById("clearBtn");
+const category_buttons = document.querySelectorAll(".cat-btn");
+const menu_button = document.getElementById("toggleSidebar");
+const side_menu = document.getElementById("sidebar");
+const dark_overlay = document.getElementById("sidebarOverlay");
+const close_menu_button = document.getElementById("closeSidebarBtn");
+const suggestions_container = document.getElementById("suggestionsBox");
 
-let currentCategory = "الرئيسية";
+// القسم الحالي اللي المستخدم واقف فيه
+let active_section = "الرئيسية";
 
-const suggestions = {
+// 2. الأسئلة الجاهزة لكل قسم
+const suggestions_list = {
     "الرئيسية": ["كيف أسجل؟", "كم الرسوم؟", "ما شروط القبول؟"],
     "التسجيل والخدمات الإلكترونية": ["كيف أسجل؟", "المستندات المطلوبة للتسجيل", "كيف أستعيد كلمة المرور؟"],
     "القبول والتقديم والدراسة": ["ما شروط القبول العامة؟", "كم سنة بكالوريوس علوم الحاسوب؟", "ما هي أقسام كلية الحاسوب؟"],
@@ -19,228 +22,227 @@ const suggestions = {
     "التحويل ومعلومات الجامعة": ["كيف أحوّل من جامعة أخرى إلى UST؟", "ما هو موقع الجامعة؟", "أين مكتب القبول؟"]
 };
 
-function updateSuggestions(category) {
-    if(!suggestionsBox) return;
-    suggestionsBox.innerHTML = "";
-    if (suggestions[category]) {
-        suggestions[category].forEach(text => {
-            const btn = document.createElement("button");
-            btn.classList.add("suggest-btn");
-            btn.innerText = text;
-            btn.onclick = () => {
-                userInput.value = text;
-                sendQuestion();
+// 3. دالة بتعرض الأسئلة الجاهزة
+function change_suggestions(section_name) {
+    if(!suggestions_container) return;
+    suggestions_container.innerHTML = ""; // تفريغ المربع
+    
+    if (suggestions_list[section_name]) {
+        suggestions_list[section_name].forEach(function(question_text) {
+            let new_button = document.createElement("button");
+            new_button.classList.add("suggest-btn");
+            new_button.innerText = question_text;
+            
+            // لما ندوس على الزرار، نكتب السؤال ونبعته
+            new_button.onclick = function() {
+                text_input.value = question_text;
+                ask_bot();
             };
-            suggestionsBox.appendChild(btn);
+            suggestions_container.appendChild(new_button);
         });
     }
 }
 
-function closeMenu() {
-    sidebar.classList.remove("open");
-    if (sidebarOverlay) sidebarOverlay.classList.remove("active");
+// 4. دالة قفل القائمة الجانبية
+function hide_menu() {
+    side_menu.classList.remove("open");
+    if (dark_overlay) dark_overlay.classList.remove("active");
 }
 
-if (toggleSidebar) {
-    toggleSidebar.addEventListener("click", function() {
+// 5. فتح وقفل القائمة
+if (menu_button) {
+    menu_button.addEventListener("click", function() {
         if (window.innerWidth <= 768) {
-            sidebar.classList.toggle("open");
-            if (sidebarOverlay) sidebarOverlay.classList.toggle("active");
+            side_menu.classList.toggle("open");
+            if (dark_overlay) dark_overlay.classList.toggle("active");
         } else {
-            sidebar.classList.toggle("hidden");
+            side_menu.classList.toggle("hidden");
         }
     });
 }
 
-if (closeSidebarBtn) closeSidebarBtn.addEventListener("click", closeMenu);
-if (sidebarOverlay) sidebarOverlay.addEventListener("click", closeMenu);
+if (close_menu_button) close_menu_button.addEventListener("click", hide_menu);
+if (dark_overlay) dark_overlay.addEventListener("click", hide_menu);
 
-catBtns.forEach(btn => {
-    btn.addEventListener("click", function() {
-        catBtns.forEach(b => b.classList.remove("active"));
+// 6. تغيير القسم
+category_buttons.forEach(function(button) {
+    button.addEventListener("click", function() {
+        category_buttons.forEach(function(b) { b.classList.remove("active"); });
         this.classList.add("active");
-        currentCategory = this.getAttribute("data-cat");
         
-        updateSuggestions(currentCategory);
+        active_section = this.getAttribute("data-cat");
+        
+        change_suggestions(active_section);
 
         // التعديل: لو القسم مش الرئيسية، نعرض رسالة الانتقال
-        if (currentCategory !== "الرئيسية") {
-            const sysMsgWrapper = document.createElement("div");
-            sysMsgWrapper.classList.add("message", "system-message");
-            sysMsgWrapper.innerHTML = `
-                <div class="bubble">
-                    <p>لقد انتقلت إلى قسم: <strong>${currentCategory}</strong></p>
-                </div>
-            `;
-            chatBox.appendChild(sysMsgWrapper);
-            chatBox.scrollTop = chatBox.scrollHeight;
+        if (active_section !== "الرئيسية") {
+            let sys_message = document.createElement("div");
+            sys_message.classList.add("message", "system-message");
+            sys_message.innerHTML = "<div class='bubble'><p>لقد انتقلت إلى قسم: <strong>" + active_section + "</strong></p></div>";
+            chat_area.appendChild(sys_message);
+            chat_area.scrollTop = chat_area.scrollHeight;
         }
         
-        if (window.innerWidth <= 768) closeMenu();
+        if (window.innerWidth <= 768) hide_menu();
     });
 });
 
-function linkify(text) {
-    const tempDiv = document.createElement("div");
-    tempDiv.textContent = text;
-    let safeText = tempDiv.innerHTML;
+// 7. دالة تلوين الروابط
+function make_links_clickable(text) {
+    let temp_div = document.createElement("div");
+    temp_div.textContent = text;
+    let safe_text = temp_div.innerHTML;
     
-    safeText = safeText.replace(/&lt;br&gt;/g, '<br>')
-                       .replace(/&lt;strong&gt;/g, '<strong>')
-                       .replace(/&lt;\/strong&gt;/g, '</strong>');
+    safe_text = safe_text.replace(/&lt;br&gt;/g, '<br>')
+                         .replace(/&lt;strong&gt;/g, '<strong>')
+                         .replace(/&lt;\/strong&gt;/g, '</strong>');
 
-    const urlPattern = /((https?:\/\/)?(www\.)?[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}([^\s]*))/g;
-    return safeText.replace(urlPattern, function(match) {
+    const link_pattern = /((https?:\/\/)?(www\.)?[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}([^\s]*))/g;
+    return safe_text.replace(link_pattern, function(match) {
         let url = match;
         if (!url.startsWith('http')) url = 'http://' + url;
-        return `<a href="${url}" target="_blank" rel="noopener noreferrer">${match}</a>`;
+        return "<a href='" + url + "' target='_blank'>" + match + "</a>";
     });
 }
 
-function showTyping() {
-    const wrapper = document.createElement("div");
-    wrapper.classList.add("message", "bot-message");
-    wrapper.id = "typing-indicator";
-    const avatar = document.createElement("img");
+// 8. دالة مؤشر "يكتب..."
+function show_loading() {
+    let loading_box = document.createElement("div");
+    loading_box.classList.add("message", "bot-message");
+    loading_box.id = "typing-indicator";
+    
+    let avatar = document.createElement("img");
     avatar.src = "/static/images/logo.png";
     avatar.classList.add("chat-bot-avatar");
-    const contentWrapper = document.createElement("div");
-    contentWrapper.classList.add("message-content");
-    const bubble = document.createElement("div");
+    
+    let content_box = document.createElement("div");
+    content_box.classList.add("message-content");
+    
+    let bubble = document.createElement("div");
     bubble.classList.add("bubble");
-    bubble.innerHTML = `<p>يكتب...</p>`;
-    contentWrapper.appendChild(bubble);
-    wrapper.appendChild(avatar);
-    wrapper.appendChild(contentWrapper);
-    chatBox.appendChild(wrapper);
-    chatBox.scrollTop = chatBox.scrollHeight;
+    bubble.innerHTML = "<p>يكتب...</p>";
+    
+    content_box.appendChild(bubble);
+    loading_box.appendChild(avatar);
+    loading_box.appendChild(content_box);
+    chat_area.appendChild(loading_box);
+    chat_area.scrollTop = chat_area.scrollHeight;
 }
 
-function removeTyping() {
-    const indicator = document.getElementById("typing-indicator");
-    if (indicator) indicator.remove();
+function hide_loading() {
+    let loading = document.getElementById("typing-indicator");
+    if (loading) loading.remove();
 }
 
-function addMessage(text, sender, msgId = null, originalQuestion = "") {
-    const wrapper = document.createElement("div");
+// 9. دالة إضافة الرسائل في الشات
+function add_chat_message(text, sender, msg_id, original_q) {
+    let wrapper = document.createElement("div");
     wrapper.classList.add("message", sender === "user" ? "user-message" : "bot-message");
     
     if (sender === "bot") {
-        const avatar = document.createElement("img");
+        let avatar = document.createElement("img");
         avatar.src = "/static/images/logo.png";
         avatar.classList.add("chat-bot-avatar");
         wrapper.appendChild(avatar);
     }
 
-    const contentWrapper = document.createElement("div");
-    contentWrapper.classList.add("message-content");
-    const bubble = document.createElement("div");
+    let content_box = document.createElement("div");
+    content_box.classList.add("message-content");
+    
+    let bubble = document.createElement("div");
     bubble.classList.add("bubble");
     
     if (sender === "bot") {
-        bubble.innerHTML = `<p>${linkify(text)}</p>`;
+        bubble.innerHTML = "<p>" + make_links_clickable(text) + "</p>";
     } else {
-        const p = document.createElement("p");
+        let p = document.createElement("p");
         p.textContent = text;
         bubble.appendChild(p);
     }
-    contentWrapper.appendChild(bubble);
+    content_box.appendChild(bubble);
     
-    if (sender === "bot" && msgId) {
-        const feedbackDiv = document.createElement("div");
-        feedbackDiv.classList.add("feedback-btns");
-        feedbackDiv.id = `fb-${msgId}`;
-        feedbackDiv.dataset.question = originalQuestion;
-        feedbackDiv.dataset.answer = text;
-        feedbackDiv.dataset.category = currentCategory;
+    // إضافة أزرار التقييم
+    if (sender === "bot" && msg_id) {
+        let feedback_box = document.createElement("div");
+        feedback_box.classList.add("feedback-btns");
+        feedback_box.dataset.question = original_q;
+        feedback_box.dataset.answer = text;
+        feedback_box.dataset.category = active_section;
         
-        feedbackDiv.innerHTML = `
-            <button onclick="sendFeedback('up', ${msgId}, this)" title="مفيدة">👍</button>
-            <button onclick="sendFeedback('down', ${msgId}, this)" title="غير مفيدة">👎</button>
-        `;
-        contentWrapper.appendChild(feedbackDiv);
+        feedback_box.innerHTML = "<button onclick='save_feedback(\"up\", " + msg_id + ", this)'>👍</button>" +
+                                 "<button onclick='save_feedback(\"down\", " + msg_id + ", this)'>👎</button>";
+        content_box.appendChild(feedback_box);
     }
     
-    wrapper.appendChild(contentWrapper);
-    chatBox.appendChild(wrapper);
-    chatBox.scrollTop = chatBox.scrollHeight;
+    wrapper.appendChild(content_box);
+    chat_area.appendChild(wrapper);
+    chat_area.scrollTop = chat_area.scrollHeight;
 }
 
-function sendFeedback(rating, msgId, element) {
-    const parentDiv = element.parentElement;
-    if (parentDiv.classList.contains("rated")) return; 
-    parentDiv.classList.add("rated");
+// 10. دالة حفظ التقييم
+function save_feedback(rating, msg_id, clicked_button) {
+    let parent_box = clicked_button.parentElement;
+    if (parent_box.classList.contains("rated")) return; 
+    parent_box.classList.add("rated");
 
-    if (rating === "up") element.classList.add("rated-up");
-    else element.classList.add("rated-down");
+    if (rating === "up") clicked_button.classList.add("rated-up");
+    else clicked_button.classList.add("rated-down");
 
-    const question = parentDiv.dataset.question;
-    const answer = parentDiv.dataset.answer;
-    const category = parentDiv.dataset.category;
+    let q = parent_box.dataset.question;
+    let a = parent_box.dataset.answer;
+    let c = parent_box.dataset.category;
 
     fetch("/feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question, answer, category, rating })
-    }).catch(err => console.error("فشل إرسال التقييم:", err));
+        body: JSON.stringify({ question: q, answer: a, category: c, rating: rating })
+    });
 
     if (rating === "down") {
-        const thankYouMsg = document.createElement("div");
-        thankYouMsg.classList.add("thank-you-msg");
-        thankYouMsg.textContent = "شكراً لتقييمك، سنعمل على تحسين الإجابة.";
-        parentDiv.parentElement.appendChild(thankYouMsg); 
+        let thank_msg = document.createElement("div");
+        thank_msg.classList.add("thank-you-msg");
+        thank_msg.textContent = "شكراً لتقييمك، سنعمل على تحسين الإجابة.";
+        parent_box.parentElement.appendChild(thank_msg); 
     }
 }
 
-function sendQuestion() {
-    const text = userInput.value.trim();
-    if (text === "") return;
+// 11. دالة إرسال السؤال
+function ask_bot() {
+    let user_text = text_input.value.trim();
+    if (user_text === "") return;
 
-    addMessage(text, "user");
-    userInput.value = "";
-    showTyping();
+    add_chat_message(user_text, "user");
+    text_input.value = "";
+    show_loading();
 
     fetch("/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: text, category: currentCategory })
+        body: JSON.stringify({ question: user_text, category: active_section })
     })
-    .then(response => {
-        if (!response.ok) throw new Error("Network response was not ok");
-        return response.json();
-    })
+    .then(response => response.json())
     .then(data => {
-        setTimeout(() => {
-            removeTyping();
-            const msgId = Date.now();
-            addMessage(data.answer, "bot", msgId, text);
+        setTimeout(function() {
+            hide_loading();
+            let new_msg_id = Date.now();
+            add_chat_message(data.answer, "bot", new_msg_id, user_text);
         }, 700);
-    })
-    .catch(error => {
-        removeTyping();
-        addMessage("عذراً، تعذر الاتصال بالخادم حالياً. يرجى المحاولة مرة أخرى.", "bot");
     });
 }
 
-if (clearBtn) {
-    clearBtn.addEventListener("click", function () {
-        chatBox.innerHTML = `
-            <div class="message bot-message">
-                <img src="/static/images/logo.png" class="chat-bot-avatar" alt="Bot">
-                <div class="message-content">
-                    <div class="bubble">
-                        <p>السلام عليكم ورحمة الله<br>أنا مساعد تسجيل، اكتب استفسارك وسأحاول مساعدتك</p>
-                    </div>
-                </div>
-            </div>
-        `;
-        updateSuggestions(currentCategory);
+// 12. زرار مسح الشات
+if (clear_button) {
+    clear_button.addEventListener("click", function () {
+        chat_area.innerHTML = "<div class='message bot-message'><img src='/static/images/logo.png' class='chat-bot-avatar'><div class='message-content'><div class='bubble'><p>السلام عليكم ورحمة الله<br>أنا مساعد تسجيل، اكتب استفسارك وسأحاول مساعدتك</p></div></div></div>";
+        change_suggestions(active_section);
     });
 }
 
-sendBtn.addEventListener("click", sendQuestion);
-userInput.addEventListener("keydown", function (event) {
-    if (event.key === "Enter") sendQuestion();
+// 13. تشغيل الأزرار
+send_button.addEventListener("click", ask_bot);
+text_input.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") ask_bot();
 });
 
-updateSuggestions(currentCategory);
+// 14. تشغيل الاقتراحات أول ما الصفحة تفتح
+change_suggestions(active_section);
