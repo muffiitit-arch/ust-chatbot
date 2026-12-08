@@ -4,16 +4,19 @@ from rapidfuzz import process, fuzz
 import re
 import csv
 from datetime import datetime
+import os
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # تشغيل البرنامج
 app = Flask(__name__)
 
 # قراءة ملف الإكسل
 try:
-    df = pd.read_excel("knowledge_base.xlsx")
+    file_path = os.path.join(BASE_DIR, "knowledge_base.xlsx")
+    df = pd.read_excel(file_path)
     print("تم تحميل الأسئلة بنجاح")
-except:
-    print("ملف الاكسل  غير موجود  ")
+except Exception as e:
+    print("ملف الاكسل غير موجود أو هناك خطأ:", e)
     df = pd.DataFrame(columns=["ID", "Question", "Answer", "Category"])
 
 # داله  توحيد  العربي الدارجي لي  عربي فصحه و جذف  التشكيل  
