@@ -73,36 +73,39 @@ def process_question(user_question, category):
     if greeting:
         return greeting
 
-    # نبحث عن القسم 
-    if category == "الرئيسية":
-        search_table = df
-    else:
-        search_table = df[df['Category'] == category]
-        if len(search_table) == 0:
-            return "السؤال ده غير متواجد في هذا القسم."
-
-    # نشوف السوال  طويل ولا قصير  ونعمل توحيد  العربي الدارجي لي  عربي فصحه و جذف  التشكيل
+    #  نشوف السؤال طويل ولا قصير
     clean_question = normalize_arabic(user_question)
     if len(clean_question) <= 3:
         return "ممكن توضح سؤالك أكتر؟"
 
-    # نشوف القسم  الواقفين  فيو 
-    answer = search_answer(user_question, search_table)
+    # البحص داخل القسم المحدد
+    if category != "الرئيسية":
+        category_clean = str(category).strip()
+        search_table = df[df['Category'].str.strip() == category_clean]
+        
+        if len(search_table) > 0:
+            answer = search_answer(user_question, search_table)
+            if answer:
+                return answer
+
+    # البحث في كامل قاعده المعرفه لو ما لقينا جواب  
+    answer = search_answer(user_question, df)
     if answer:
         return answer
 
-    # نشوف باقي الاقسام  
+    # البحث في باقي الاقسام       
     if category != "الرئيسية":
         all_categories = df['Category'].unique()
         for other_section in all_categories:
-            if other_section == category:
+            if str(other_section).strip() == str(category).strip():
                 continue
             other_table = df[df['Category'] == other_section]
             other_answer = search_answer(user_question, other_table)
             if other_answer:
-                return "السؤال ده في قسم " + str(other_section) + " يرجى الذهاب  للحصول على إجابة دقيقة "
+                return "السؤال ده في قسم " + str(other_section) + " يرجى الذهاب للحصول على إجابة دقيقة"
 
-    return "للأسف ما قادر ألاقي إجابة لسؤالك "
+    # لو السوال ماف 
+    return "للأسف ما قادر ألاقي إجابة لسؤالك"
 
 # المسارات
 # صفحة تسجيل الدخول
