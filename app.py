@@ -71,7 +71,7 @@ def search_answer(user_question, data_table):
 
 #معالجت السوال  
 def process_question(user_question, category):
-    # نشوف هل هي تحية أو شكر 
+    #  نشوف هل هي تحية أو شكر 
     greeting = get_general_response(user_question)
     if greeting:
         return greeting
@@ -81,8 +81,17 @@ def process_question(user_question, category):
     if len(clean_question) <= 3:
         return "ممكن توضح سؤالك أكتر؟"
 
-    # البحص داخل القسم المحدد
-    if category != "الرئيسية":
+    #  لو المستخدم في الرئيسية، يدور في كل الإكسل
+    if category == "الرئيسية":
+        answer = search_answer(user_question, df)
+        if answer:
+            return answer
+        else:
+            return "للأسف ما قادر ألاقي إجابة لسؤالك"
+            
+    # 4. لو المستخدم في قسم معين
+    else:
+        #  يدور في القسم اللي هو واقف فيه بس
         category_clean = str(category).strip()
         search_table = df[df['Category'].str.strip() == category_clean]
         
@@ -90,24 +99,21 @@ def process_question(user_question, category):
             answer = search_answer(user_question, search_table)
             if answer:
                 return answer
-
-    # البحث في كامل قاعده المعرفه لو ما لقينا جواب  
-    answer = search_answer(user_question, df)
-    if answer:
-        return answer
-
-    # البحث في باقي الاقسام       
-    if category != "الرئيسية":
+        
+        #  لو غير موجود  في القسم ده، سشوف  في باقي الأقسام عشان يوجهه
         all_categories = df['Category'].unique()
         for other_section in all_categories:
-            if str(other_section).strip() == str(category).strip():
+            # نتخطى القسم اللي إحنا فيه
+            if str(other_section).strip() == category_clean:
                 continue
-            other_table = df[df['Category'] == other_section]
+            
+            other_table = df[df['Category'].str.strip() == str(other_section).strip()]
             other_answer = search_answer(user_question, other_table)
+            
             if other_answer:
                 return "السؤال ده في قسم " + str(other_section) + " يرجى الذهاب للحصول على إجابة دقيقة"
 
-    # لو السوال ماف 
+    # لو السؤال غير موجود     
     return "للأسف ما قادر ألاقي إجابة لسؤالك"
 
 # المسارات
